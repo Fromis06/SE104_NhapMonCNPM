@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "school-se104-server"
+version = "1.0.0"
+description = "Backend FastAPI cho Hệ thống Quản lý Học sinh (SE104)"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi==0.162.0",
+    "uvicorn==0.54.0",
+    "SQLAlchemy==2.1.6",
+    "psycopg[binary]==3.3.6",
+    "pydantic==2.14.2",
+    "pydantic-settings==2.16.2",
+    "PyJWT==2.15.1",
+    "bcrypt==5.0.0",
+    "alembic==1.20.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "httpx==0.28.1",
+    "ruff==0.17.3",
+    "mypy>=1.14.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*", "scripts*"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "N", "S", "D"]
+ignore = ["D100", "D104", "D203", "D213"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "S101", "S105", "S106"]
+"alembic/**" = ["D"]
+"scripts/**" = ["S105", "S106"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.13"
+plugins = ["pydantic.mypy"]
+strict = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+exclude = ["alembic/versions"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "unit: kiểm thử đơn vị không phụ thuộc PostgreSQL",
+    "integration: kiểm thử tích hợp trên TEST_DATABASE_URL PostgreSQL riêng",
+    "concurrency: kiểm thử đồng thời đa luồng trên PostgreSQL",
+]

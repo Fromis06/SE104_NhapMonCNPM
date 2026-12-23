@@ -1,0 +1,29 @@
+# Secrets & local runtime
+.env
+.local/
+
+# Python
+.venv/
+server/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / Frontend
+node_modules/
+client/node_modules/
+client/dist/
+
+# Temp, logs & IDE/OS artifacts
+*.log
+*.tmp
+*.bak
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
