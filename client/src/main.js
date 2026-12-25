@@ -2,14 +2,28 @@ import { apiRequest, refreshSessionToken } from "./api/client.js";
 import { $, clearElement, el } from "./components/dom.js";
 import { showToast } from "./components/toast.js";
 import { isManager, resetSessionState, setCatalog, setUser, store } from "./state/store.js";
+import { renderAdmissionView } from "./views/admission.js";
 import { initLoginView } from "./views/login.js";
 import { renderOverviewView } from "./views/overview.js";
+import { renderStudentsView } from "./views/students.js";
 
 const NAV_ITEMS = [
   {
     id: "overview",
     label: "Tổng quan",
     subtitle: "Tình hình chung và lối tắt nghiệp vụ",
+    managerOnly: false,
+  },
+  {
+    id: "admission",
+    label: "Tiếp nhận học sinh",
+    subtitle: "Lập hồ sơ học sinh mới theo BM1 và QĐ1",
+    managerOnly: true,
+  },
+  {
+    id: "students",
+    label: "Tra cứu học sinh",
+    subtitle: "Tra cứu hồ sơ và điểm trung bình học kỳ BM3",
     managerOnly: false,
   },
 ];
@@ -75,6 +89,12 @@ async function renderActiveView() {
   switch (store.activeView) {
     case "overview":
       await renderOverviewView(viewRoot, { onNavigate: navigateTo });
+      break;
+    case "admission":
+      await renderAdmissionView(viewRoot);
+      break;
+    case "students":
+      await renderStudentsView(viewRoot);
       break;
     default:
       await renderOverviewView(viewRoot, { onNavigate: navigateTo });
