@@ -3,6 +3,7 @@ import { $, clearElement, el } from "./components/dom.js";
 import { showToast } from "./components/toast.js";
 import { isManager, resetSessionState, setCatalog, setUser, store } from "./state/store.js";
 import { renderAdmissionView } from "./views/admission.js";
+import { renderClassesView } from "./views/classes.js";
 import { initLoginView } from "./views/login.js";
 import { renderOverviewView } from "./views/overview.js";
 import { renderRulesView } from "./views/rules.js";
@@ -20,6 +21,12 @@ const NAV_ITEMS = [
     label: "Tiếp nhận học sinh",
     subtitle: "Lập hồ sơ học sinh mới theo BM1 và QĐ1",
     managerOnly: true,
+  },
+  {
+    id: "classes",
+    label: "Danh sách lớp",
+    subtitle: "Quản lý danh sách lớp BM2, xếp lớp và chuyển lớp",
+    managerOnly: false,
   },
   {
     id: "students",
@@ -106,6 +113,9 @@ async function renderActiveView() {
       break;
     case "admission":
       await renderAdmissionView(viewRoot);
+      break;
+    case "classes":
+      await renderClassesView(viewRoot);
       break;
     case "students":
       await renderStudentsView(viewRoot);
