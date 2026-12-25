@@ -60,16 +60,23 @@ def test_login_unicode_password_over_72_bytes_returns_422(client: TestClient):
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
-def test_mutating_request_without_or_wrong_csrf_returns_403(client: TestClient):
+def test_mutating_request_without_or_wrong_csrf_returns_403(
+    client: TestClient, seeded_data
+):
     login_as(client, MANAGER_USERNAME, MANAGER_PASSWORD)
+    payload = {
+        "school_year_id": seeded_data.year.id,
+        "name": "10A9",
+        "level": 10,
+    }
 
     client.headers.pop("X-CSRF-Token", None)
-    missing_res = client.post("/api/v1/auth/logout")
+    missing_res = client.post("/api/v1/classes", json=payload)
     assert missing_res.status_code == 403
     assert missing_res.json()["error"]["code"] == "CSRF_INVALID"
 
     client.headers["X-CSRF-Token"] = "invalid-csrf-token"
-    wrong_res = client.post("/api/v1/auth/logout")
+    wrong_res = client.post("/api/v1/classes", json=payload)
     assert wrong_res.status_code == 403
     assert wrong_res.json()["error"]["code"] == "CSRF_INVALID"
 
