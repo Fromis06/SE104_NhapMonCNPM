@@ -5,6 +5,7 @@ import { isManager, resetSessionState, setCatalog, setUser, store } from "./stat
 import { renderAdmissionView } from "./views/admission.js";
 import { initLoginView } from "./views/login.js";
 import { renderOverviewView } from "./views/overview.js";
+import { renderRulesView } from "./views/rules.js";
 import { renderStudentsView } from "./views/students.js";
 
 const NAV_ITEMS = [
@@ -25,6 +26,12 @@ const NAV_ITEMS = [
     label: "Tra cứu học sinh",
     subtitle: "Tra cứu hồ sơ và điểm trung bình học kỳ BM3",
     managerOnly: false,
+  },
+  {
+    id: "rules",
+    label: "Quy định & Danh mục",
+    subtitle: "Điều chỉnh quy định QĐ6, lớp học và môn học",
+    managerOnly: true,
   },
 ];
 
@@ -73,6 +80,13 @@ function renderUserBadge() {
   $("#user-role").textContent = isManager() ? "Ban quản lý" : "Giáo viên bộ môn";
 }
 
+async function reloadCatalogAndCurrentView() {
+  const catalog = await apiRequest("/catalog");
+  setCatalog(catalog);
+  renderYearSelector();
+  await renderActiveView();
+}
+
 async function renderActiveView() {
   const viewRoot = $("#view-root");
   const navMeta = NAV_ITEMS.find((item) => item.id === store.activeView) || NAV_ITEMS[0];
@@ -95,6 +109,9 @@ async function renderActiveView() {
       break;
     case "students":
       await renderStudentsView(viewRoot);
+      break;
+    case "rules":
+      await renderRulesView(viewRoot, { onCatalogChanged: reloadCatalogAndCurrentView });
       break;
     default:
       await renderOverviewView(viewRoot, { onNavigate: navigateTo });
