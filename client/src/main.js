@@ -4,6 +4,7 @@ import { showToast } from "./components/toast.js";
 import { isManager, resetSessionState, setCatalog, setUser, store } from "./state/store.js";
 import { renderAdmissionView } from "./views/admission.js";
 import { renderClassesView } from "./views/classes.js";
+import { renderGradesView } from "./views/grades.js";
 import { initLoginView } from "./views/login.js";
 import { renderOverviewView } from "./views/overview.js";
 import { renderRulesView } from "./views/rules.js";
@@ -32,6 +33,12 @@ const NAV_ITEMS = [
     id: "students",
     label: "Tra cứu học sinh",
     subtitle: "Tra cứu hồ sơ và điểm trung bình học kỳ BM3",
+    managerOnly: false,
+  },
+  {
+    id: "grades",
+    label: "Bảng điểm môn học",
+    subtitle: "Nhập điểm 15 phút và 1 tiết theo BM4",
     managerOnly: false,
   },
   {
@@ -119,6 +126,9 @@ async function renderActiveView() {
       break;
     case "students":
       await renderStudentsView(viewRoot);
+      break;
+    case "grades":
+      await renderGradesView(viewRoot);
       break;
     case "rules":
       await renderRulesView(viewRoot, { onCatalogChanged: reloadCatalogAndCurrentView });
