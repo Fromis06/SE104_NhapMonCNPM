@@ -7,6 +7,7 @@ from app.api.v1.routes import (
     catalog,
     classes,
     enrollments,
+    grades,
     rules,
     students,
     subjects,
@@ -18,5 +19,6 @@ api_v1_router.include_router(catalog.router)
 api_v1_router.include_router(students.router)
 api_v1_router.include_router(classes.router)
 api_v1_router.include_router(enrollments.router)
+api_v1_router.include_router(grades.router)
 api_v1_router.include_router(rules.router)
 api_v1_router.include_router(subjects.router)
