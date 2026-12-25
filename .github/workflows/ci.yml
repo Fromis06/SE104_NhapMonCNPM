@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: school
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: school
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U school -d school"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://school:ci_test_password@127.0.0.1:5432/school
+      TEST_DATABASE_URL: postgresql+psycopg://school:ci_test_password@127.0.0.1:5432/school_test
+      JWT_SECRET: ci-test-jwt-secret-key-at-least-32-chars-long
+      COOKIE_SECURE: "false"
+      CORS_ORIGINS: http://127.0.0.1:5173
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Ruff lint
+        run: ruff check .
+      - name: Ruff format check
+        run: ruff format --check .
+      - name: Mypy strict type check
+        run: mypy app
+      - name: Prepare test database and run Alembic migration
+        run: |
+          python -c "from scripts.setup_demo import create_database; import os; create_database(os.environ['TEST_DATABASE_URL'])"
+          alembic upgrade head
+      - name: Pytest suite
+        run: pytest -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Install frontend dev dependencies
+        run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: Prettier format check
+        run: npm run format:check
