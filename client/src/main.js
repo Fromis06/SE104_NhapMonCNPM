@@ -1,8 +1,18 @@
 import { apiRequest, refreshSessionToken } from "./api/client.js";
-import { $ } from "./components/dom.js";
+import { $, clearElement, el } from "./components/dom.js";
 import { showToast } from "./components/toast.js";
-import { isManager, resetSessionState, setUser, store } from "./state/store.js";
+import { isManager, resetSessionState, setCatalog, setUser, store } from "./state/store.js";
 import { initLoginView } from "./views/login.js";
+import { renderOverviewView } from "./views/overview.js";
+
+const NAV_ITEMS = [
+  {
+    id: "overview",
+    label: "Tổng quan",
+    subtitle: "Tình hình chung và lối tắt nghiệp vụ",
+    managerOnly: false,
+  },
+];
 
 function showLoginScreen() {
   $("#login-view").hidden = false;
@@ -14,15 +24,77 @@ function showWorkspaceScreen() {
   $("#workspace-view").hidden = false;
 }
 
+function renderSidebarNav() {
+  const nav = $("#sidebar-nav");
+  clearElement(nav);
+  const visibleItems = NAV_ITEMS.filter((item) => !item.managerOnly || isManager());
+  for (const item of visibleItems) {
+    nav.appendChild(
+      el("button", {
+        type: "button",
+        className: item.id === store.activeView ? "nav-item is-active" : "nav-item",
+        text: item.label,
+        onClick: () => navigateTo(item.id),
+      })
+    );
+  }
+}
+
+function renderYearSelector() {
+  const select = $("#global-year-select");
+  clearElement(select);
+  for (const year of store.catalog.school_years) {
+    select.appendChild(
+      el("option", {
+        value: String(year.id),
+        text: year.name,
+        selected: year.id === store.selectedYearId,
+      })
+    );
+  }
+}
+
 function renderUserBadge() {
   $("#user-name").textContent = store.user ? store.user.name : "";
   $("#user-role").textContent = isManager() ? "Ban quản lý" : "Giáo viên bộ môn";
 }
 
-function enterWorkspace(user) {
+async function renderActiveView() {
+  const viewRoot = $("#view-root");
+  const navMeta = NAV_ITEMS.find((item) => item.id === store.activeView) || NAV_ITEMS[0];
+
+  if (navMeta.managerOnly && !isManager()) {
+    store.activeView = "overview";
+    return renderActiveView();
+  }
+
+  $("#page-title").textContent = navMeta.label;
+  $("#page-subtitle").textContent = navMeta.subtitle;
+  renderSidebarNav();
+
+  switch (store.activeView) {
+    case "overview":
+      await renderOverviewView(viewRoot, { onNavigate: navigateTo });
+      break;
+    default:
+      await renderOverviewView(viewRoot, { onNavigate: navigateTo });
+  }
+}
+
+async function navigateTo(viewId) {
+  store.activeView = viewId;
+  await renderActiveView();
+}
+
+async function enterWorkspace(user) {
   setUser(user);
+  const catalog = await apiRequest("/catalog");
+  setCatalog(catalog);
+  store.activeView = "overview";
   renderUserBadge();
+  renderYearSelector();
   showWorkspaceScreen();
+  await renderActiveView();
 }
 
 async function handleLogout() {
@@ -43,7 +115,7 @@ async function handleLogout() {
 async function restoreSession() {
   try {
     const user = await apiRequest("/auth/me", { skipAuthRefresh: true });
-    enterWorkspace(user);
+    await enterWorkspace(user);
     return;
   } catch {
     // Thử làm mới phiên bằng Refresh Token HttpOnly nếu Access Token đã hết hạn.
@@ -51,7 +123,7 @@ async function restoreSession() {
 
   try {
     const refreshedUser = await refreshSessionToken();
-    enterWorkspace(refreshedUser);
+    await enterWorkspace(refreshedUser);
   } catch {
     resetSessionState();
     showLoginScreen();
@@ -65,13 +137,18 @@ function bootstrap() {
   };
 
   initLoginView({
-    onLoginSuccess: (user) => {
-      enterWorkspace(user);
+    onLoginSuccess: async (user) => {
+      await enterWorkspace(user);
       showToast(`Xin chào, ${user.name}!`);
     },
   });
 
   $("#logout-button").addEventListener("click", handleLogout);
+  $("#global-year-select").addEventListener("change", async (event) => {
+    store.selectedYearId = Number(event.target.value);
+    await renderActiveView();
+  });
+
   restoreSession();
 }
 
