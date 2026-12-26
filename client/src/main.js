@@ -7,6 +7,7 @@ import { renderClassesView } from "./views/classes.js";
 import { renderGradesView } from "./views/grades.js";
 import { initLoginView } from "./views/login.js";
 import { renderOverviewView } from "./views/overview.js";
+import { renderReportsView } from "./views/reports.js";
 import { renderRulesView } from "./views/rules.js";
 import { renderStudentsView } from "./views/students.js";
 
@@ -39,6 +40,12 @@ const NAV_ITEMS = [
     id: "grades",
     label: "Bảng điểm môn học",
     subtitle: "Nhập điểm 15 phút và 1 tiết theo BM4",
+    managerOnly: false,
+  },
+  {
+    id: "reports",
+    label: "Báo cáo tổng kết",
+    subtitle: "Tổng hợp báo cáo môn BM5.1 và học kỳ BM5.2",
     managerOnly: false,
   },
   {
@@ -129,6 +136,9 @@ async function renderActiveView() {
       break;
     case "grades":
       await renderGradesView(viewRoot);
+      break;
+    case "reports":
+      await renderReportsView(viewRoot);
       break;
     case "rules":
       await renderRulesView(viewRoot, { onCatalogChanged: reloadCatalogAndCurrentView });
